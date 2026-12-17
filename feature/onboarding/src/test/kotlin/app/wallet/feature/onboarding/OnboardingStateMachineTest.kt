@@ -22,7 +22,7 @@ class OnboardingStateMachineTest {
         "abandon", "abandon", "abandon", "abandon", "abandon", "about",
     )
 
-    private class TestMnemonicService : MnemonicService {
+    private inner class TestMnemonicService : MnemonicService {
         override suspend fun generateMnemonic(wordCount: Int): AppResult<SecretPhrase> {
             return if (wordCount == 12) {
                 AppResult.Success(SecretPhrase(testWords12))
