@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **P3-T1–P3-T6 (Onboarding):**
+  - `:domain`: `MnemonicService`, `VaultService`, `WalletRepository` ports, `SecretPhrase` (`CharArray` with `wipe()`), official 2048-word BIP-39 English wordlist (`/bip39/english.txt`), and `Bip39WordlistTest`.
+  - `:feature:onboarding`: `OnboardingStateMachine` (`OnboardingStateMachineTest`), `OnboardingFlowHost` (screens 2–6 with `SecureScreen`, tap-to-reveal, no copy button), and in-app `SeedWordKeyboard` with paste-and-clear-clipboard.
+  - `:app`: Wired `dev`-only `OnboardingEnvironment` fakes (public test phrase only) and `user`-flavor honest Phase 4/5 notice into Navigation 3 `RootFlow.ONBOARDING`.
 - **P1-T5 (Hilt wiring):** Wired Dagger Hilt `2.57.1` with KSP `2.2.10-2.0.2` in `:app` (`WalletApplication`, `@AndroidEntryPoint` on `MainActivity`).
 - **P2-T1–P2-T6 (Design System & Navigation):**
   - `:core:designsystem`: `WalletColors` (dark-first near-black + teal/mint accent, light theme, fixed semantics), `WalletTypography` (`tnum`), `WalletSpacing` (`48.dp` touch target), `WalletShapes`, `WalletMotion`, and `WalletTheme` `CompositionLocal` tokens; lead-approved direction recorded in `docs/reports/P2-T1.md`.

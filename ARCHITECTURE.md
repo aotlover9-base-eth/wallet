@@ -16,11 +16,13 @@ All 27 modules from ROADMAP.md §8 are created with convention plugins in `build
   - `:core:common` — `AppResult`, `AppError` taxonomy, `DispatcherProvider`, `SafeLog` with secret/key/mnemonic redaction, and JVM unit tests (`AppResultTest`, `SafeLogTest`)
   - `:core:designsystem` — `WalletColors` (dark/light), `WalletTypography` (with `tnum`), `WalletSpacing`, `WalletShapes`, `WalletMotion`, `WalletTheme` with `CompositionLocal` tokens
   - `:core:ui` — `AmountText`, `AddressText`, `ChainBadge`, `AssetRow`, `TxRow`, `WarningBanner`, `PrimaryButton`, `StateContainer`, `SkeletonList`, `SecureScreen`, `AppErrorMessageMapper`, `WalletFormatters`, and JVM unit tests
+  - `:domain` — `MnemonicService`, `VaultService`, `WalletRepository` ports, `SecretPhrase`, and official BIP-39 English wordlist (`2048` words, `Bip39WordlistTest`)
+  - `:feature:onboarding` — `OnboardingStateMachine`, `OnboardingFlowHost`, `SeedWordKeyboard`, screens 2–6, and `OnboardingStateMachineTest`
 - **Phase 1 skeleton markers (compile-only, no feature logic yet):**
   - `:core:database`, `:core:datastore`, `:core:network`, `:core:security`, `:core:testing`
-  - `:domain`, `:data`
+  - `:data`
   - `:blockchain:core`, `:blockchain:registry`, `:blockchain:evm`, `:blockchain:solana`, `:blockchain:signing`
-  - `:feature:onboarding`, `:feature:wallet`, `:feature:portfolio`, `:feature:assets`, `:feature:send`, `:feature:receive`, `:feature:scanner`, `:feature:transactions`, `:feature:nft`, `:feature:settings`, `:feature:dapp`
+  - `:feature:wallet`, `:feature:portfolio`, `:feature:assets`, `:feature:send`, `:feature:receive`, `:feature:scanner`, `:feature:transactions`, `:feature:nft`, `:feature:settings`, `:feature:dapp`
 
 ## Toolchain & Version Deviations from ROADMAP §5
 

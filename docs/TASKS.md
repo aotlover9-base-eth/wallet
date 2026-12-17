@@ -39,3 +39,14 @@ Status values: **Pending** · **In progress** · **Blocked** · **Done**
 | P2-T4 | Navigation 3 shell (`:app`) | Done | `Splash` -> `Onboarding` / `LockGate` / `Main` bottom bar (`Home`, `Activity`, `NFTs`, `Settings`), per-tab stack, `NavigationSanitizer` |
 | P2-T5 | `StateContainer` & `AppErrorMessageMapper` | Done | Typed error mapping & `UiContentState` (`Loading`/`Content`/`Empty`/`Error`) with unit tests |
 | P2-T6 | Developer panel (`dev` flavor only) | Done | `app/src/dev/` token & state previewer; absent from `user` flavor |
+
+## Phase 3 — Onboarding
+
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| P3-T1 | Onboarding UI approval (`docs/reports/P3-T1.md`) | Done | Lead-approved 2026-12-17 |
+| P3-T2 | Domain ports & BIP-39 wordlist (`:domain`) | Done | `MnemonicService`, `VaultService`, `WalletRepository`, `SecretPhrase`, 2048-word `english.txt` (`Bip39WordlistTest`) |
+| P3-T3 | `OnboardingStateMachine` (`:feature:onboarding`) | Done | Transitions, back, skip-backup warning, verify retries, non-secret `UiState` (`OnboardingStateMachineTest`) |
+| P3-T4 | Onboarding screens & `SeedWordKeyboard` | Done | Welcome, Create, Import, Passcode, Biometric, Backup (tap-to-reveal, no copy), Verify, `SecureScreen` |
+| P3-T5 | `dev` fakes & `user` honest notice | Done | `FakeMnemonicService`/`FakeVaultService`/`FakeWalletRepository` in `app/src/dev/`; `user` flavor blocks fake seeds |
+| P3-T6 | Navigation 3 integration | Done | Wired into `RootFlow.ONBOARDING` with backup-pending warning banner |

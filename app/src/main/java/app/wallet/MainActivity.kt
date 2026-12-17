@@ -52,10 +52,12 @@ import app.wallet.core.ui.security.SecureScreen
 import app.wallet.core.ui.state.UiContentState
 import app.wallet.dev.DevPanelProvider
 import app.wallet.dev.DevPreviewMode
+import app.wallet.feature.onboarding.OnboardingFlowHost
 import app.wallet.navigation.MainTab
 import app.wallet.navigation.NavigationSanitizer
 import app.wallet.navigation.RootFlow
 import app.wallet.navigation.WalletRoute
+import app.wallet.onboarding.OnboardingEnvironment
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -87,6 +89,7 @@ private fun WalletAppShell(
     var rootFlow by rememberSaveable { mutableStateOf(RootFlow.MAIN) }
     var currentTab by rememberSaveable { mutableStateOf(MainTab.HOME) }
     var devPreviewMode by rememberSaveable { mutableStateOf(DevPreviewMode.NONE) }
+    var backupPendingWarning by rememberSaveable { mutableStateOf(false) }
 
     var homeStack by rememberSaveable(stateSaver = routeListSaver(MainTab.HOME)) {
         mutableStateOf(listOf(WalletRoute.MainTabRoot(MainTab.HOME)))
@@ -189,6 +192,13 @@ private fun WalletAppShell(
                     severity = BannerSeverity.CAUTION,
                     message = stringResource(R.string.banner_testnet),
                 )
+                if (backupPendingWarning) {
+                    WarningBanner(
+                        severity = BannerSeverity.DANGER,
+                        title = "Backup pending",
+                        message = "Recovery phrase backup was skipped. Complete backup before holding funds.",
+                    )
+                }
                 Text(
                     text = stringResource(R.string.status_mainnet_signing, BuildConfig.MAINNET_SIGNING.toString()) +
                         " | ${BuildConfig.FLAVOR}/${BuildConfig.BUILD_TYPE}",
@@ -207,14 +217,19 @@ private fun WalletAppShell(
                     onSecondary = { rootFlow = RootFlow.MAIN },
                 )
 
-                RootFlow.ONBOARDING -> PlaceholderGateScreen(
-                    title = "Onboarding (Phase 3)",
-                    description = "Wallet creation, import, backup, and lock setup arrive in Phase 3.",
-                    primaryLabel = "Enter Main Shell",
-                    onPrimary = { rootFlow = RootFlow.MAIN },
-                    secondaryLabel = "Preview Lock Gate",
-                    onSecondary = { rootFlow = RootFlow.LOCKED },
-                )
+                RootFlow.ONBOARDING -> {
+                    val onboardingMachine = remember { OnboardingEnvironment.createStateMachine() }
+                    OnboardingFlowHost(
+                        stateMachine = onboardingMachine,
+                        isOnboardingAvailable = OnboardingEnvironment.isAvailable,
+                        isDevFlavor = OnboardingEnvironment.isDevFlavor,
+                        onCompleted = { pendingWarning ->
+                            backupPendingWarning = pendingWarning
+                            rootFlow = RootFlow.MAIN
+                        },
+                        onExitToShell = { rootFlow = RootFlow.MAIN },
+                    )
+                }
 
                 RootFlow.LOCKED -> {
                     SecureScreen(enabled = true)
