@@ -44,3 +44,9 @@ All modules below are **Pending** and not yet created:
 | `androidx.compose.ui:ui-tooling` | BOM (debug only) | Apache-2.0 | Studio/Compose preview inspection in debug builds |
 | `androidx.compose.material3:material3` | BOM | Apache-2.0 | Material 3 `Surface`, `Text`, `HorizontalDivider`, `darkColorScheme` |
 | `junit:junit` | `4.13.2` | EPL-1.0 | JVM unit testing (`MainnetSigningLockTest`) |
+
+## ADR Index
+
+- [ADR-0001: Toolchain and Target SDK Baseline](docs/adr/0001-toolchain-and-target-sdk.md) (`P0-T9`)
+- [ADR-0002: Google Play Organization Account & Distribution Requirements](docs/adr/0002-play-organization-and-distribution.md) (`P0-T8` research)
+- [ADR-0003: Solana Transaction v1 Protocol Baseline](docs/adr/0003-solana-v1-protocol-baseline.md) (`P0-T4` pre-spike record)
