@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **P1-T5 (Hilt wiring):** Wired Dagger Hilt `2.57.1` with KSP `2.2.10-2.0.2` in `:app` (`WalletApplication`, `@AndroidEntryPoint` on `MainActivity`).
 - **P2-T1–P2-T6 (Design System & Navigation):**
   - `:core:designsystem`: `WalletColors` (dark-first near-black + teal/mint accent, light theme, fixed semantics), `WalletTypography` (`tnum`), `WalletSpacing` (`48.dp` touch target), `WalletShapes`, `WalletMotion`, and `WalletTheme` `CompositionLocal` tokens; lead-approved direction recorded in `docs/reports/P2-T1.md`.
   - `:core:ui`: `AmountText`, `AddressText`, `ChainBadge`, `AssetRow`, `TxRow`, `WarningBanner`, `PrimaryButton`, `StateContainer`, `SkeletonList`, `SecureScreen`, `AppErrorMessageMapper`, `WalletFormatters`, and unit tests.

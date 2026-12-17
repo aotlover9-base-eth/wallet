@@ -44,6 +44,7 @@ All 27 modules from ROADMAP.md §8 are created with convention plugins in `build
 | `androidx.compose:compose-bom` | `2026.06.01` | Apache-2.0 | Active (Google/Jetpack) | Aligns Compose UI, graphics, tooling, and Material 3 |
 | `androidx.compose.ui:*` / `material3` | BOM | Apache-2.0 | Active (Google/Jetpack) | Compose UI primitives and Material 3 components |
 | `androidx.navigation3:navigation3-runtime` / `navigation3-ui` | `1.2.2` | Apache-2.0 | Active (Google/Jetpack) | Developer-owned back stack Navigation 3 shell in `:app` |
+| `com.google.dagger:hilt-android` / `hilt-compiler` (KSP `2.2.10-2.0.2`) | `2.57.1` | Apache-2.0 | Active (Google) | Dependency injection wiring in `:app` (`P1-T5`) |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-core` | `1.10.2` | Apache-2.0 | Active (JetBrains) | `CoroutineDispatcher` abstraction in `:core:common` (`DispatcherProvider`) |
 | `junit:junit` | `4.13.2` | EPL-1.0 | Stable | JVM unit testing across `:app`, `:core:common`, and `build-logic` |
 

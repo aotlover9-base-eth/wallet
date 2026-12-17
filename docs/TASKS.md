@@ -26,7 +26,7 @@ Status values: **Pending** · **In progress** · **Blocked** · **Done**
 | P1-T2 | Create multi-module structure (`§8`) & `checkModuleBoundaries` | Done | All 27 modules created; `checkModuleBoundaries` task + `ModuleBoundaryRulesTest` unit tests wired into CI |
 | P1-T3 | Manifest hardening | Done | Verified in CI lint (`50076453346`): `allowBackup=false`, `dataExtractionRules`, `usesCleartextTraffic=false`, `INTERNET` only, single exported `MainActivity` |
 | P1-T4 | `:core:common` (`AppResult`, `AppError`, `DispatcherProvider`, `SafeLog`, ban `android.util.Log`) | Done | Implemented with `AppResultTest` & `SafeLogTest`; `android.util.Log` banned via CI grep step |
-| P1-T5 | Hilt wiring & CI workflow | In progress | CI workflow `.github/workflows/ci.yml` (flavors, tests, lint, boundaries, secret scan) complete; Hilt + KSP wiring being attempted in `:app` |
+| P1-T5 | Hilt wiring & CI workflow | Done | CI workflow `.github/workflows/ci.yml` complete; Hilt `2.57.1` + KSP `2.2.10-2.0.2` wired in `:app` |
 | P1-T6+ | Gradle dependency verification (`verification-metadata.xml`) | Pending | Deferred until Phase 0 external dependencies are added |
 
 ## Phase 2 — Design System and Navigation
