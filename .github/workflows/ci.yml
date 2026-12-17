@@ -18,7 +18,7 @@ jobs:
 
       - name: Static checks (ban android.util.Log, verify MAINNET_SIGNING=false, secret scan)
         run: |
-          if grep -rn "android\.util\.Log" --include="*.kt" app/ core/ domain/ data/ blockchain/ feature/ 2>/dev/null; then
+          if grep -rn "android\.util\.Log" --include="*.kt" --exclude="SafeLog.kt" app/ core/ domain/ data/ blockchain/ feature/ 2>/dev/null; then
             echo "ERROR: Direct android.util.Log usage is forbidden; use SafeLog."
             exit 1
           fi
