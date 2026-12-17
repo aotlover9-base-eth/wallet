@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **P2-T1–P2-T6 (Design System & Navigation):**
+  - `:core:designsystem`: `WalletColors` (dark-first near-black + teal/mint accent, light theme, fixed semantics), `WalletTypography` (`tnum`), `WalletSpacing` (`48.dp` touch target), `WalletShapes`, `WalletMotion`, and `WalletTheme` `CompositionLocal` tokens; lead-approved direction recorded in `docs/reports/P2-T1.md`.
+  - `:core:ui`: `AmountText`, `AddressText`, `ChainBadge`, `AssetRow`, `TxRow`, `WarningBanner`, `PrimaryButton`, `StateContainer`, `SkeletonList`, `SecureScreen`, `AppErrorMessageMapper`, `WalletFormatters`, and unit tests.
+  - `:app`: Navigation 3 (`1.2.2`) shell with per-tab back stacks (`Home`, `Activity`, `NFTs`, `Settings`), `LockGate`, `NavigationSanitizer` (never restoring secret/confirmation routes), and `dev`-only `DevPanelProvider` (absent from `user` flavor).
+  - CI: added `:core:ui:testDebugUnitTest` and literal hex-color ban outside `:core:designsystem` tokens.
 - **P1-T1 / P1-T2:** Created `build-logic/convention` plugins (`wallet.kotlin.jvm`, `wallet.android.library`, `wallet.android.compose`, `wallet.module.boundaries`), all 27 modules from `ROADMAP.md` §8, `checkModuleBoundaries` Gradle task, and `ModuleBoundaryRulesTest` unit tests.
 - **P1-T4:** Implemented `:core:common` (`AppResult`, `AppError` taxonomy, `DispatcherProvider`, `SafeLog` with key/mnemonic/token redaction) and unit tests (`AppResultTest`, `SafeLogTest`).
 - **P1-T5 (CI):** Expanded `.github/workflows/ci.yml` with `android.util.Log` ban, `MAINNET_SIGNING=false` check, secret scan, `build-logic` tests, `checkModuleBoundaries`, `:core:common:test`, and both `dev`/`user` debug builds.

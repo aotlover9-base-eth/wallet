@@ -22,6 +22,10 @@ jobs:
             echo "ERROR: Direct android.util.Log usage is forbidden; use SafeLog."
             exit 1
           fi
+          if grep -rn "Color(0x" --include="*.kt" app/ core/ui/ feature/ 2>/dev/null; then
+            echo "ERROR: Literal hex colors (Color(0x...)) are forbidden outside :core:designsystem tokens."
+            exit 1
+          fi
           if grep -rn 'buildConfigField("boolean", "MAINNET_SIGNING", "true")' app/ 2>/dev/null; then
             echo "ERROR: MAINNET_SIGNING must remain false."
             exit 1
@@ -62,6 +66,7 @@ jobs:
           ./gradlew \
             checkModuleBoundaries \
             :core:common:test \
+            :core:ui:testDebugUnitTest \
             :app:testDevDebugUnitTest \
             :app:testUserDebugUnitTest \
             :app:lintDevDebug \
@@ -86,5 +91,6 @@ jobs:
             app/build/reports/
             app/build/test-results/
             core/common/build/test-results/
+            core/ui/build/test-results/
             build-logic/convention/build/test-results/
           if-no-files-found: warn

@@ -12,10 +12,12 @@ All 27 modules from ROADMAP.md §8 are created with convention plugins in `build
   - `wallet.android.compose` — Compose + Material 3 library configuration
   - `wallet.module.boundaries` — `checkModuleBoundaries` task encoding ROADMAP §7.1 and §8 forbidden edges
 - **Implemented:**
-  - `:app` — `MainActivity` (dark-first Compose status screen), hardened `AndroidManifest.xml`, `BuildConfig.MAINNET_SIGNING = false`, `MainnetSigningLockTest`
+  - `:app` — `MainActivity` (Navigation 3 shell with Splash/Onboarding/Lock/Main bottom bar, per-tab back stack, `NavigationSanitizer`), hardened `AndroidManifest.xml`, `BuildConfig.MAINNET_SIGNING = false`, `dev`-only `DevPanelProvider`, `MainnetSigningLockTest`, `WalletNavigationStateTest`
   - `:core:common` — `AppResult`, `AppError` taxonomy, `DispatcherProvider`, `SafeLog` with secret/key/mnemonic redaction, and JVM unit tests (`AppResultTest`, `SafeLogTest`)
+  - `:core:designsystem` — `WalletColors` (dark/light), `WalletTypography` (with `tnum`), `WalletSpacing`, `WalletShapes`, `WalletMotion`, `WalletTheme` with `CompositionLocal` tokens
+  - `:core:ui` — `AmountText`, `AddressText`, `ChainBadge`, `AssetRow`, `TxRow`, `WarningBanner`, `PrimaryButton`, `StateContainer`, `SkeletonList`, `SecureScreen`, `AppErrorMessageMapper`, `WalletFormatters`, and JVM unit tests
 - **Phase 1 skeleton markers (compile-only, no feature logic yet):**
-  - `:core:designsystem`, `:core:ui`, `:core:database`, `:core:datastore`, `:core:network`, `:core:security`, `:core:testing`
+  - `:core:database`, `:core:datastore`, `:core:network`, `:core:security`, `:core:testing`
   - `:domain`, `:data`
   - `:blockchain:core`, `:blockchain:registry`, `:blockchain:evm`, `:blockchain:solana`, `:blockchain:signing`
   - `:feature:onboarding`, `:feature:wallet`, `:feature:portfolio`, `:feature:assets`, `:feature:send`, `:feature:receive`, `:feature:scanner`, `:feature:transactions`, `:feature:nft`, `:feature:settings`, `:feature:dapp`
@@ -41,6 +43,7 @@ All 27 modules from ROADMAP.md §8 are created with convention plugins in `build
 | `androidx.activity:activity-compose` | `1.10.1` | Apache-2.0 | Active (Google/Jetpack) | `ComponentActivity.setContent` and `enableEdgeToEdge` |
 | `androidx.compose:compose-bom` | `2026.06.01` | Apache-2.0 | Active (Google/Jetpack) | Aligns Compose UI, graphics, tooling, and Material 3 |
 | `androidx.compose.ui:*` / `material3` | BOM | Apache-2.0 | Active (Google/Jetpack) | Compose UI primitives and Material 3 components |
+| `androidx.navigation3:navigation3-runtime` / `navigation3-ui` | `1.2.2` | Apache-2.0 | Active (Google/Jetpack) | Developer-owned back stack Navigation 3 shell in `:app` |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-core` | `1.10.2` | Apache-2.0 | Active (JetBrains) | `CoroutineDispatcher` abstraction in `:core:common` (`DispatcherProvider`) |
 | `junit:junit` | `4.13.2` | EPL-1.0 | Stable | JVM unit testing across `:app`, `:core:common`, and `build-logic` |
 

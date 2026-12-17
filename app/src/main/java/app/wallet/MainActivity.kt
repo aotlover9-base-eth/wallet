@@ -6,77 +6,71 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
-private object WalletTokens {
-    val SurfaceCanvas = Color(0xFF090A0D)
-    val SurfaceElevated = Color(0xFF12141A)
-    val BorderHairline = Color(0xFF232732)
-    val TextPrimary = Color(0xFFF3F4F6)
-    val TextSecondary = Color(0xFFA0A8B8)
-    val AccentCobalt = Color(0xFF4C8BF5)
-    val WarningAmber = Color(0xFFE5A93C)
-    val WarningSurface = Color(0xFF1A150B)
-    val CornerRadius = 8.dp
-}
-
-private val WalletDarkColorScheme = darkColorScheme(
-    primary = WalletTokens.AccentCobalt,
-    onPrimary = WalletTokens.SurfaceCanvas,
-    background = WalletTokens.SurfaceCanvas,
-    onBackground = WalletTokens.TextPrimary,
-    surface = WalletTokens.SurfaceElevated,
-    onSurface = WalletTokens.TextPrimary,
-    onSurfaceVariant = WalletTokens.TextSecondary,
-    outline = WalletTokens.BorderHairline,
-)
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.ui.NavDisplay
+import app.wallet.core.designsystem.theme.ThemePreference
+import app.wallet.core.designsystem.theme.WalletTheme
+import app.wallet.core.designsystem.token.DarkWalletColors
+import app.wallet.core.ui.component.BannerSeverity
+import app.wallet.core.ui.component.PrimaryButton
+import app.wallet.core.ui.component.StateContainer
+import app.wallet.core.ui.component.WarningBanner
+import app.wallet.core.ui.security.SecureScreen
+import app.wallet.core.ui.state.UiContentState
+import app.wallet.dev.DevPanelProvider
+import app.wallet.dev.DevPreviewMode
+import app.wallet.navigation.MainTab
+import app.wallet.navigation.NavigationSanitizer
+import app.wallet.navigation.RootFlow
+import app.wallet.navigation.WalletRoute
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val darkScrim = WalletTokens.SurfaceCanvas.toArgb()
+        val darkScrim = DarkWalletColors.bgCanvas.toArgb()
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(darkScrim),
             navigationBarStyle = SystemBarStyle.dark(darkScrim),
         )
         setContent {
-            WalletTheme {
-                SkeletonStatusScreen(
-                    mainnetSigning = BuildConfig.MAINNET_SIGNING,
-                    variantName = "${BuildConfig.FLAVOR}/${BuildConfig.BUILD_TYPE}",
+            var themePreference by rememberSaveable { mutableStateOf(ThemePreference.DARK) }
+            WalletTheme(themePreference = themePreference) {
+                WalletAppShell(
+                    themePreference = themePreference,
+                    onThemeChange = { themePreference = it },
                 )
             }
         }
@@ -84,122 +78,426 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun WalletTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = WalletDarkColorScheme,
-        content = content,
-    )
-}
-
-@Composable
-private fun SkeletonStatusScreen(
-    mainnetSigning: Boolean,
-    variantName: String,
-    modifier: Modifier = Modifier,
+private fun WalletAppShell(
+    themePreference: ThemePreference,
+    onThemeChange: (ThemePreference) -> Unit,
 ) {
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background,
-    ) {
+    var rootFlow by rememberSaveable { mutableStateOf(RootFlow.MAIN) }
+    var currentTab by rememberSaveable { mutableStateOf(MainTab.HOME) }
+    var devPreviewMode by rememberSaveable { mutableStateOf(DevPreviewMode.NONE) }
+
+    var homeStack by rememberSaveable(stateSaver = routeListSaver(MainTab.HOME)) {
+        mutableStateOf(listOf(WalletRoute.MainTabRoot(MainTab.HOME)))
+    }
+    var activityStack by rememberSaveable(stateSaver = routeListSaver(MainTab.ACTIVITY)) {
+        mutableStateOf(listOf(WalletRoute.MainTabRoot(MainTab.ACTIVITY)))
+    }
+    var nftsStack by rememberSaveable(stateSaver = routeListSaver(MainTab.NFTS)) {
+        mutableStateOf(listOf(WalletRoute.MainTabRoot(MainTab.NFTS)))
+    }
+    var settingsStack by rememberSaveable(stateSaver = routeListSaver(MainTab.SETTINGS)) {
+        mutableStateOf(listOf(WalletRoute.MainTabRoot(MainTab.SETTINGS)))
+    }
+
+    fun stackFor(tab: MainTab): List<WalletRoute> = when (tab) {
+        MainTab.HOME -> homeStack
+        MainTab.ACTIVITY -> activityStack
+        MainTab.NFTS -> nftsStack
+        MainTab.SETTINGS -> settingsStack
+    }
+
+    fun setStackFor(tab: MainTab, stack: List<WalletRoute>) {
+        when (tab) {
+            MainTab.HOME -> homeStack = stack
+            MainTab.ACTIVITY -> activityStack = stack
+            MainTab.NFTS -> nftsStack = stack
+            MainTab.SETTINGS -> settingsStack = stack
+        }
+    }
+
+    fun pushOnCurrentTab(route: WalletRoute) {
+        setStackFor(currentTab, stackFor(currentTab) + route)
+    }
+
+    fun popCurrentTab() {
+        val current = stackFor(currentTab)
+        if (current.size > 1) {
+            setStackFor(currentTab, current.dropLast(1))
+        }
+    }
+
+    val colors = WalletTheme.colors
+    val spacing = WalletTheme.spacing
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = colors.bgCanvas,
+        bottomBar = {
+            if (rootFlow == RootFlow.MAIN) {
+                Column {
+                    HorizontalDivider(thickness = 1.dp, color = colors.borderHairline)
+                    NavigationBar(
+                        containerColor = colors.bgSurface,
+                        tonalElevation = 0.dp,
+                    ) {
+                        MainTab.entries.forEach { tab ->
+                            val selected = tab == currentTab
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { currentTab = tab },
+                                icon = {
+                                    Text(
+                                        text = tab.label.take(1),
+                                        style = WalletTheme.typography.monoTabular,
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = tab.label,
+                                        style = WalletTheme.typography.caption,
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = colors.accent,
+                                    selectedTextColor = colors.accent,
+                                    unselectedIconColor = colors.textSecondary,
+                                    unselectedTextColor = colors.textSecondary,
+                                    indicatorColor = colors.accentSubtle,
+                                ),
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
+                .padding(innerPadding)
+                .safeDrawingPadding(),
         ) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(WalletTokens.CornerRadius),
-                color = WalletTokens.WarningSurface,
-                border = BorderStroke(1.dp, WalletTokens.WarningAmber),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.md, vertical = spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
+                WarningBanner(
+                    severity = BannerSeverity.CAUTION,
+                    message = stringResource(R.string.banner_testnet),
+                )
                 Text(
-                    text = stringResource(R.string.banner_testnet),
-                    color = WalletTokens.WarningAmber,
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                    text = stringResource(R.string.status_mainnet_signing, BuildConfig.MAINNET_SIGNING.toString()) +
+                        " | ${BuildConfig.FLAVOR}/${BuildConfig.BUILD_TYPE}",
+                    style = WalletTheme.typography.monoTabular,
+                    color = colors.textSecondary,
                 )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.primary,
-                                shape = CircleShape,
-                            ),
-                    )
-                    Text(
-                        text = stringResource(R.string.title_wallet),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontSize = 28.sp,
-                        lineHeight = 34.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                }
-
-                Text(
-                    text = stringResource(R.string.description_ci_skeleton),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontSize = 15.sp,
-                    lineHeight = 22.sp,
+            when (rootFlow) {
+                RootFlow.SPLASH -> PlaceholderGateScreen(
+                    title = "Splash",
+                    description = "System splash entry. Routes to Onboarding, Lock, or Main.",
+                    primaryLabel = "Continue to Onboarding",
+                    onPrimary = { rootFlow = RootFlow.ONBOARDING },
+                    secondaryLabel = "Open Main Shell",
+                    onSecondary = { rootFlow = RootFlow.MAIN },
                 )
-            }
 
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(WalletTokens.CornerRadius),
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = stringResource(R.string.status_mainnet_signing, mainnetSigning.toString()),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                RootFlow.ONBOARDING -> PlaceholderGateScreen(
+                    title = "Onboarding (Phase 3)",
+                    description = "Wallet creation, import, backup, and lock setup arrive in Phase 3.",
+                    primaryLabel = "Enter Main Shell",
+                    onPrimary = { rootFlow = RootFlow.MAIN },
+                    secondaryLabel = "Preview Lock Gate",
+                    onSecondary = { rootFlow = RootFlow.LOCKED },
+                )
+
+                RootFlow.LOCKED -> {
+                    SecureScreen(enabled = true)
+                    PlaceholderGateScreen(
+                        title = "App Locked (Phase 5)",
+                        description = "Passcode and biometric unlock arrive in Phase 5. Unlocking restores non-secret tabs only.",
+                        primaryLabel = "Unlock to Main",
+                        onPrimary = {
+                            MainTab.entries.forEach { tab ->
+                                setStackFor(tab, NavigationSanitizer.sanitizeRestoredBackStack(stackFor(tab), tab))
+                            }
+                            rootFlow = RootFlow.MAIN
+                        },
                     )
-                    HorizontalDivider(
-                        thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outline,
-                    )
-                    Text(
-                        text = stringResource(R.string.status_build_variant, variantName),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                }
+
+                RootFlow.MAIN -> {
+                    val activeStack = stackFor(currentTab)
+                    NavDisplay(
+                        backStack = activeStack,
+                        onBack = { popCurrentTab() },
+                        entryProvider = { route ->
+                            NavEntry(route) {
+                                when (route) {
+                                    is WalletRoute.MainTabRoot -> MainTabScreen(
+                                        tab = route.tab,
+                                        onOpenDetail = { title, phase ->
+                                            pushOnCurrentTab(WalletRoute.DetailPlaceholder(route.tab, title, phase))
+                                        },
+                                        onLockApp = { rootFlow = RootFlow.LOCKED },
+                                        onOpenOnboarding = { rootFlow = RootFlow.ONBOARDING },
+                                        onOpenDevPanel = {
+                                            if (DevPanelProvider.isAvailable) {
+                                                pushOnCurrentTab(WalletRoute.DevPanel)
+                                            }
+                                        },
+                                    )
+
+                                    is WalletRoute.DetailPlaceholder -> DetailPlaceholderScreen(
+                                        title = route.title,
+                                        targetPhase = route.targetPhase,
+                                        onBack = { popCurrentTab() },
+                                    )
+
+                                    WalletRoute.DevPanel -> Column(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .verticalScroll(rememberScrollState()),
+                                    ) {
+                                        DevPanelProvider.DevPanelScreen(
+                                            themePreference = themePreference,
+                                            onThemeChange = onThemeChange,
+                                            previewMode = devPreviewMode,
+                                            onPreviewModeChange = { devPreviewMode = it },
+                                            onReset = {
+                                                onThemeChange(ThemePreference.DARK)
+                                                devPreviewMode = DevPreviewMode.NONE
+                                            },
+                                        )
+                                        OutlinedButton(
+                                            onClick = { popCurrentTab() },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = spacing.md)
+                                                .defaultMinSize(minHeight = spacing.minTouchTarget),
+                                            shape = WalletTheme.shapes.medium,
+                                        ) {
+                                            Text("Back", color = colors.textPrimary)
+                                        }
+                                    }
+
+                                    WalletRoute.SecretPlaceholder,
+                                    WalletRoute.Splash,
+                                    WalletRoute.OnboardingWelcome,
+                                    WalletRoute.LockGate -> Unit
+                                }
+                            }
+                        },
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF090A0D)
 @Composable
-private fun SkeletonStatusScreenPreview() {
-    WalletTheme {
-        SkeletonStatusScreen(
-            mainnetSigning = false,
-            variantName = "dev/debug",
+private fun MainTabScreen(
+    tab: MainTab,
+    onOpenDetail: (title: String, targetPhase: String) -> Unit,
+    onLockApp: () -> Unit,
+    onOpenOnboarding: () -> Unit,
+    onOpenDevPanel: () -> Unit,
+) {
+    val colors = WalletTheme.colors
+    val spacing = WalletTheme.spacing
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+    ) {
+        Text(
+            text = tab.label,
+            style = WalletTheme.typography.titleLarge,
+            color = colors.textPrimary,
+            modifier = Modifier.semantics { heading() },
         )
+
+        when (tab) {
+            MainTab.HOME -> {
+                StateContainer(
+                    state = UiContentState.Empty(
+                        title = "Portfolio arrives in Phase 8",
+                        description = "No wallet is configured in this Phase 2 navigation shell. Balances are never faked as zero.",
+                    ),
+                ) {}
+                PrimaryButton(
+                    text = "Preview Send Flow (Phase 9)",
+                    onClick = { onOpenDetail("Send", "Phase 9") },
+                )
+                OutlinedButton(
+                    onClick = onOpenOnboarding,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = spacing.minTouchTarget),
+                    shape = WalletTheme.shapes.medium,
+                ) {
+                    Text("Preview Onboarding (Phase 3)", color = colors.textPrimary)
+                }
+            }
+
+            MainTab.ACTIVITY -> {
+                StateContainer(
+                    state = UiContentState.Empty(
+                        title = "Transaction history arrives in Phase 10",
+                        description = "Pending tracking, confirmations, and explorer links will appear here.",
+                    ),
+                ) {}
+                PrimaryButton(
+                    text = "Preview Tx Details (Phase 10)",
+                    onClick = { onOpenDetail("Transaction Details", "Phase 10") },
+                )
+            }
+
+            MainTab.NFTS -> {
+                StateContainer(
+                    state = UiContentState.Empty(
+                        title = "NFT gallery arrives in Phase 11",
+                        description = "Hardened media loading and view-only/transfer flows arrive in Phase 11.",
+                    ),
+                ) {}
+            }
+
+            MainTab.SETTINGS -> {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = WalletTheme.shapes.medium,
+                    color = colors.bgSurface,
+                    border = BorderStroke(1.dp, colors.borderHairline),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                    ) {
+                        Text(
+                            text = "Settings & Security",
+                            style = WalletTheme.typography.titleMedium,
+                            color = colors.textPrimary,
+                        )
+                        PrimaryButton(
+                            text = "Lock App (Preview Lock Gate)",
+                            onClick = onLockApp,
+                        )
+                        if (DevPanelProvider.isAvailable) {
+                            OutlinedButton(
+                                onClick = onOpenDevPanel,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = spacing.minTouchTarget),
+                                shape = WalletTheme.shapes.medium,
+                            ) {
+                                Text("Developer Panel (dev only)", color = colors.accent)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
+
+@Composable
+private fun DetailPlaceholderScreen(
+    title: String,
+    targetPhase: String,
+    onBack: () -> Unit,
+) {
+    val colors = WalletTheme.colors
+    val spacing = WalletTheme.spacing
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+    ) {
+        Text(
+            text = "$title ($targetPhase)",
+            style = WalletTheme.typography.titleLarge,
+            color = colors.textPrimary,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = "Per-tab Navigation 3 back stack placeholder. Implementation arrives in $targetPhase.",
+            style = WalletTheme.typography.body,
+            color = colors.textSecondary,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        OutlinedButton(
+            onClick = onBack,
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = spacing.minTouchTarget),
+            shape = WalletTheme.shapes.medium,
+        ) {
+            Text("Back", color = colors.textPrimary)
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderGateScreen(
+    title: String,
+    description: String,
+    primaryLabel: String,
+    onPrimary: () -> Unit,
+    secondaryLabel: String? = null,
+    onSecondary: (() -> Unit)? = null,
+) {
+    val colors = WalletTheme.colors
+    val spacing = WalletTheme.spacing
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
+    ) {
+        Text(
+            text = title,
+            style = WalletTheme.typography.titleLarge,
+            color = colors.textPrimary,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = description,
+            style = WalletTheme.typography.body,
+            color = colors.textSecondary,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        PrimaryButton(text = primaryLabel, onClick = onPrimary)
+        if (secondaryLabel != null && onSecondary != null) {
+            Row(modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = onSecondary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = spacing.minTouchTarget),
+                    shape = WalletTheme.shapes.medium,
+                ) {
+                    Text(secondaryLabel, color = colors.textPrimary)
+                }
+            }
+        }
+    }
+}
+
+private fun routeListSaver(tab: MainTab) = listSaver<List<WalletRoute>, String>(
+    save = { list ->
+        NavigationSanitizer.sanitizeRestoredBackStack(list, tab).map { it.encode() }
+    },
+    restore = { saved ->
+        val decoded = saved.map { WalletRoute.decode(it) }
+        NavigationSanitizer.sanitizeRestoredBackStack(decoded, tab)
+    },
+)
