@@ -1,6 +1,6 @@
 # ADR-0002: Google Play Organization Account & Distribution Requirements (`P0-T8` Research)
 
-**Status:** Proposed (awaiting developer decision)  
+**Status:** Approved as Phase 0 baseline record (developer-approved 2026-12-17; execution pending Play org/D-U-N-S action)  
 **Date:** 2026-12-17  
 **Task:** `P0-T8` (Publication and legal — official requirements record)
 

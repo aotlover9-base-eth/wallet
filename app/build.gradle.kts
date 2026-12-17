@@ -71,6 +71,25 @@ kotlin {
 }
 
 dependencies {
+    implementation(project(":core:common"))
+    implementation(project(":core:designsystem"))
+    implementation(project(":core:ui"))
+    implementation(project(":core:security"))
+    implementation(project(":domain"))
+    implementation(project(":data"))
+    implementation(project(":blockchain:signing"))
+    implementation(project(":feature:onboarding"))
+    implementation(project(":feature:wallet"))
+    implementation(project(":feature:portfolio"))
+    implementation(project(":feature:assets"))
+    implementation(project(":feature:send"))
+    implementation(project(":feature:receive"))
+    implementation(project(":feature:scanner"))
+    implementation(project(":feature:transactions"))
+    implementation(project(":feature:nft"))
+    implementation(project(":feature:settings"))
+    implementation(project(":feature:dapp"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)

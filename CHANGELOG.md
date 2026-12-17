@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **P1-T1 / P1-T2:** Created `build-logic/convention` plugins (`wallet.kotlin.jvm`, `wallet.android.library`, `wallet.android.compose`, `wallet.module.boundaries`), all 27 modules from `ROADMAP.md` §8, `checkModuleBoundaries` Gradle task, and `ModuleBoundaryRulesTest` unit tests.
+- **P1-T4:** Implemented `:core:common` (`AppResult`, `AppError` taxonomy, `DispatcherProvider`, `SafeLog` with key/mnemonic/token redaction) and unit tests (`AppResultTest`, `SafeLogTest`).
+- **P1-T5 (CI):** Expanded `.github/workflows/ci.yml` with `android.util.Log` ban, `MAINNET_SIGNING=false` check, secret scan, `build-logic` tests, `checkModuleBoundaries`, `:core:common:test`, and both `dev`/`user` debug builds.
+- **ADR Approval:** Recorded developer approval (2026-12-17) on ADRs `0001`, `0002`, and `0003`.
 - **P0-T9 / Phase 0 Research Records:** Verified toolchain baseline against official Android/Play/Solana documentation and added ADRs: `docs/adr/0001-toolchain-and-target-sdk.md`, `docs/adr/0002-play-organization-and-distribution.md`, `docs/adr/0003-solana-v1-protocol-baseline.md`, and `docs/reports/P0-T9.md`.
 - **P1-T1 (partial):** Initial single-module `:app` Android skeleton with Gradle version catalog (`gradle/libs.versions.toml`), `audience` flavors (`dev`, `user`), `debug`/`release` build types, `BuildConfig.MAINNET_SIGNING = false`, dark-first Compose status screen in `MainActivity`, and `MainnetSigningLockTest`.
 - **P1-T3:** Hardened `AndroidManifest.xml` (`allowBackup=false`, `dataExtractionRules` excluding all domains, `usesCleartextTraffic=false`, `INTERNET`-only permission, single exported `MainActivity`).

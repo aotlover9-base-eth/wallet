@@ -9,12 +9,31 @@ on:
 
 jobs:
   build:
-    name: Test, Lint, and Assemble Debug APKs
+    name: Boundaries, Tests, Lint, and Debug APKs
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Static checks (ban android.util.Log, verify MAINNET_SIGNING=false, secret scan)
+        run: |
+          if grep -rn "android\.util\.Log" --include="*.kt" app/ core/ domain/ data/ blockchain/ feature/ 2>/dev/null; then
+            echo "ERROR: Direct android.util.Log usage is forbidden; use SafeLog."
+            exit 1
+          fi
+          if grep -rn 'buildConfigField("boolean", "MAINNET_SIGNING", "true")' app/ 2>/dev/null; then
+            echo "ERROR: MAINNET_SIGNING must remain false."
+            exit 1
+          fi
+          if git ls-files | grep -E '\.(jks|keystore|p12|pem|key)$|^\.env|local\.properties'; then
+            echo "ERROR: Forbidden secret or keystore file tracked in git."
+            exit 1
+          fi
+          if grep -rnE '(ghp_[A-Za-z0-9]{36}|gho_[A-Za-z0-9]{36}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' . --exclude-dir=.git 2>/dev/null; then
+            echo "ERROR: Potential token or private key pattern detected."
+            exit 1
+          fi
 
       - name: Set up JDK 17 (Temurin)
         uses: actions/setup-java@v4
@@ -35,8 +54,20 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Run unit tests, lint, and assemble debug APKs
-        run: ./gradlew testDevDebugUnitTest lintDevDebug assembleDevDebug assembleUserDebug --stacktrace
+      - name: Run build-logic boundary rule unit tests
+        run: ./gradlew -p build-logic test --stacktrace
+
+      - name: Verify module boundaries, unit tests, lint, and assemble debug APKs
+        run: |
+          ./gradlew \
+            checkModuleBoundaries \
+            :core:common:test \
+            :app:testDevDebugUnitTest \
+            :app:testUserDebugUnitTest \
+            :app:lintDevDebug \
+            :app:assembleDevDebug \
+            :app:assembleUserDebug \
+            --stacktrace
 
       - name: Upload debug APK artifacts
         if: always()
@@ -54,4 +85,6 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            core/common/build/test-results/
+            build-logic/convention/build/test-results/
           if-no-files-found: warn

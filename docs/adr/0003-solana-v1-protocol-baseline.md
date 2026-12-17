@@ -1,6 +1,6 @@
 # ADR-0003: Solana Transaction v1 Protocol Baseline (`P0-T4` Pre-Spike Record)
 
-**Status:** Proposed (awaiting `P0-T4` devnet spike)  
+**Status:** Approved as Phase 0 protocol baseline (developer-approved 2026-12-17; devnet spike `P0-T4` pending)  
 **Date:** 2026-12-17  
 **Task:** `P0-T4` (Solana spike — protocol facts)
 

@@ -1,6 +1,6 @@
 # ADR-0001: Toolchain and Target SDK Baseline (`P0-T9`)
 
-**Status:** Accepted (CI-verified baseline)  
+**Status:** Accepted (CI-verified baseline; developer-approved 2026-12-17)  
 **Date:** 2026-12-17  
 **Task:** `P0-T9` (Toolchain check)
 
