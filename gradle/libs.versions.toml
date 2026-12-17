@@ -32,8 +32,3 @@ android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
-
-# Project convention plugins (build-logic)
-wallet-kotlin-jvm = { id = "wallet.kotlin.jvm", version = "unspecified" }
-wallet-android-library = { id = "wallet.android.library", version = "unspecified" }
-wallet-android-compose = { id = "wallet.android.compose", version = "unspecified" }

@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.wallet.kotlin.jvm)
+    id("wallet.kotlin.jvm")
 }
 
 dependencies {

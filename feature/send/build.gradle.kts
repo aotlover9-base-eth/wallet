@@ -1,6 +1,6 @@
 plugins {
-    alias(libs.plugins.wallet.android.library)
-    alias(libs.plugins.wallet.android.compose)
+    id("wallet.android.library")
+    id("wallet.android.compose")
 }
 
 android {
