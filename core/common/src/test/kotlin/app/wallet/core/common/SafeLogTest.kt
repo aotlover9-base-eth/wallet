@@ -15,7 +15,7 @@ class SafeLogTest {
         val output = SafeLog.redact("key=$fakePrivKey addr=$publicAddress")
 
         assertFalse(output.contains(fakePrivKey))
-        assertTrue(output.contains("[REDACTED]"))
+        assertTrue(output.contains("[REDACTED_HEX_KEY]"))
         assertTrue(output.contains(publicAddress))
     }
 
