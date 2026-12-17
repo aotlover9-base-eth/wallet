@@ -18,11 +18,11 @@ All 27 modules from ROADMAP.md §8 are created with convention plugins in `build
   - `:core:ui` — `AmountText`, `AddressText`, `ChainBadge`, `AssetRow`, `TxRow`, `WarningBanner`, `PrimaryButton`, `StateContainer`, `SkeletonList`, `SecureScreen`, `AppErrorMessageMapper`, `WalletFormatters`, and JVM unit tests
   - `:domain` — `MnemonicService`, `VaultService`, `WalletRepository` ports, `SecretPhrase`, and official BIP-39 English wordlist (`2048` words, `Bip39WordlistTest`)
   - `:blockchain:core` — `ChainFamily`, `DerivationProfile` (all §10.4 EVM & Solana paths), `DerivedAccount`, `AccountBalanceChecker`, `SigningEngine`
-  - `:blockchain:signing` — `Bip39Codec`, `HdKeyDerivation` (BIP-32 secp256k1 + SLIP-0010 Ed25519), `AddressEncoder` (EIP-55 + Base58), `WalletAccountDeriver` (gap-limit 5 discovery), `RealMnemonicService`, backed by Bouncy Castle `1.87`
-  - `:feature:onboarding` — `OnboardingStateMachine`, `OnboardingFlowHost`, `SeedWordKeyboard`, screens 2–6, and `OnboardingStateMachineTest`
+  - `:core:security` — `VaultManager`, `VaultCrypto` (Argon2id + AES-256-GCM), `VaultFormat`, `AndroidKeystoreWrapper` (StrongBox/TEE + biometric `CryptoObject`), `PasscodeBackoff`, `AppLockController`
+  - `:data` — `LocalWalletMetadataStore` (interim public-only `WalletRepository`; Room 3 deferred to Phase 6/8)
+  - `:blockchain:signing` — `Bip39Codec`, `HdKeyDerivation`, `AddressEncoder`, `WalletAccountDeriver`, `RealMnemonicService`, `SigningPolicy`, `BouncyCastleSigningEngine`, backed by Bouncy Castle `1.87`
 - **Phase 1 skeleton markers (compile-only, no feature logic yet):**
-  - `:core:database`, `:core:datastore`, `:core:network`, `:core:security`, `:core:testing`
-  - `:data`
+  - `:core:database`, `:core:datastore`, `:core:network`, `:core:testing`
   - `:blockchain:registry`, `:blockchain:evm`, `:blockchain:solana`
   - `:feature:wallet`, `:feature:portfolio`, `:feature:assets`, `:feature:send`, `:feature:receive`, `:feature:scanner`, `:feature:transactions`, `:feature:nft`, `:feature:settings`, `:feature:dapp`
 
@@ -49,7 +49,8 @@ All 27 modules from ROADMAP.md §8 are created with convention plugins in `build
 | `androidx.compose.ui:*` / `material3` | BOM | Apache-2.0 | Active (Google/Jetpack) | Compose UI primitives and Material 3 components |
 | `androidx.navigation3:navigation3-runtime` / `navigation3-ui` | `1.2.2` | Apache-2.0 | Active (Google/Jetpack) | Developer-owned back stack Navigation 3 shell in `:app` |
 | `com.google.dagger:hilt-android` / `hilt-compiler` (KSP `2.2.10-2.0.2`) | `2.57.1` | Apache-2.0 | Active (Google) | Dependency injection wiring in `:app` (`P1-T5`) |
-| `org.bouncycastle:bcprov-jdk18on` | `1.87` | MIT-style (Bouncy Castle) | Active | BIP-39 PBKDF2/SHA-256, BIP-32 secp256k1, SLIP-0010 Ed25519, Keccak-256 in `:blockchain:signing` (ADR-0004) |
+| `org.bouncycastle:bcprov-jdk18on` | `1.87` | MIT-style (Bouncy Castle) | Active | Argon2id in `:core:security`; BIP-39/32/SLIP-0010/Keccak/signing in `:blockchain:signing` |
+| `androidx.biometric:biometric` | `1.1.0` | Apache-2.0 | Active (Google/Jetpack) | `BiometricPrompt.CryptoObject` integration in `:core:security` (`P5-T4`) |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-core` | `1.10.2` | Apache-2.0 | Active (JetBrains) | `CoroutineDispatcher` abstraction in `:core:common` (`DispatcherProvider`) |
 | `junit:junit` | `4.13.2` | EPL-1.0 | Stable | JVM unit testing across `:app`, `:core:common`, and `build-logic` |
 

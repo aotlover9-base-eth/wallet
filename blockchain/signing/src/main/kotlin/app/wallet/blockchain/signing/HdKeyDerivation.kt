@@ -23,13 +23,23 @@ object HdKeyDerivation {
     private data class PathSegment(val index: Int, val hardened: Boolean)
 
     fun deriveEvmPublicKeyUncompressed(seed: ByteArray, path: String): ByteArray {
+        val key = deriveEvmPrivateKeyBytes(seed, path)
+        return try {
+            val kInt = BigInteger(1, key)
+            secp256k1Params.g.multiply(kInt).normalize().getEncoded(false)
+        } finally {
+            key.fill(0)
+        }
+    }
+
+    internal fun deriveEvmPrivateKeyBytes(seed: ByteArray, path: String): ByteArray {
         val segments = parsePath(path)
-        var master = hmacSha512("Bitcoin seed".toByteArray(Charsets.US_ASCII), seed)
+        val master = hmacSha512("Bitcoin seed".toByteArray(Charsets.US_ASCII), seed)
         var key = master.copyOfRange(0, 32)
         var chainCode = master.copyOfRange(32, 64)
         master.fill(0)
 
-        try {
+        return try {
             var kInt = BigInteger(1, key)
             require(kInt > BigInteger.ZERO && kInt < secp256k1Params.n) { "Invalid secp256k1 master key" }
 
@@ -68,7 +78,7 @@ object HdKeyDerivation {
                 }
             }
 
-            return secp256k1Params.g.multiply(kInt).normalize().getEncoded(false)
+            key.copyOf()
         } finally {
             key.fill(0)
             chainCode.fill(0)
@@ -76,6 +86,15 @@ object HdKeyDerivation {
     }
 
     fun deriveSolanaPublicKey(seed: ByteArray, path: String): ByteArray {
+        val key = deriveSolanaPrivateKeyBytes(seed, path)
+        return try {
+            Ed25519PrivateKeyParameters(key, 0).generatePublicKey().encoded
+        } finally {
+            key.fill(0)
+        }
+    }
+
+    internal fun deriveSolanaPrivateKeyBytes(seed: ByteArray, path: String): ByteArray {
         val segments = parsePath(path)
         require(segments.all { it.hardened }) {
             "SLIP-0010 Ed25519 requires hardened-only derivation segments: $path"
@@ -86,7 +105,7 @@ object HdKeyDerivation {
         var chainCode = master.copyOfRange(32, 64)
         master.fill(0)
 
-        try {
+        return try {
             for (seg in segments) {
                 val data = ByteArray(37)
                 try {
@@ -106,8 +125,7 @@ object HdKeyDerivation {
                 }
             }
 
-            val privParams = Ed25519PrivateKeyParameters(key, 0)
-            return privParams.generatePublicKey().encoded
+            key.copyOf()
         } finally {
             key.fill(0)
             chainCode.fill(0)

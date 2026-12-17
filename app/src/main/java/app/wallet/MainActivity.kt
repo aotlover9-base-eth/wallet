@@ -1,7 +1,6 @@
 package app.wallet
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -26,8 +25,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
@@ -35,20 +34,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.fragment.app.FragmentActivity
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
 import app.wallet.core.designsystem.theme.ThemePreference
 import app.wallet.core.designsystem.theme.WalletTheme
 import app.wallet.core.designsystem.token.DarkWalletColors
+import app.wallet.core.security.AppLockController
+import app.wallet.core.security.AutoLockTimeout
 import app.wallet.core.ui.component.BannerSeverity
 import app.wallet.core.ui.component.PrimaryButton
 import app.wallet.core.ui.component.StateContainer
 import app.wallet.core.ui.component.WarningBanner
-import app.wallet.core.ui.security.SecureScreen
 import app.wallet.core.ui.state.UiContentState
 import app.wallet.dev.DevPanelProvider
 import app.wallet.dev.DevPreviewMode
@@ -58,10 +60,17 @@ import app.wallet.navigation.NavigationSanitizer
 import app.wallet.navigation.RootFlow
 import app.wallet.navigation.WalletRoute
 import app.wallet.onboarding.OnboardingEnvironment
+import app.wallet.security.ChangePasscodeScreen
+import app.wallet.security.LockGateScreen
+import app.wallet.security.RealVaultService
+import app.wallet.security.ViewPhraseScreen
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+
+    private val lockController = AppLockController(initialLocked = false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val darkScrim = DarkWalletColors.bgCanvas.toArgb()
@@ -73,23 +82,50 @@ class MainActivity : ComponentActivity() {
             var themePreference by rememberSaveable { mutableStateOf(ThemePreference.DARK) }
             WalletTheme(themePreference = themePreference) {
                 WalletAppShell(
+                    lockController = lockController,
                     themePreference = themePreference,
                     onThemeChange = { themePreference = it },
                 )
             }
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        lockController.onForeground()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        lockController.onBackground()
+    }
 }
 
 @Composable
 private fun WalletAppShell(
+    lockController: AppLockController,
     themePreference: ThemePreference,
     onThemeChange: (ThemePreference) -> Unit,
 ) {
-    var rootFlow by rememberSaveable { mutableStateOf(RootFlow.MAIN) }
+    val context = LocalContext.current
+    val vaultService = remember(context) { RealVaultService.create(context) }
+    val metadataStore = remember(context) { OnboardingEnvironment.createMetadataStore(context) }
+
+    val controllerLocked by lockController.isLocked.collectAsState()
+    val lockTimeout by lockController.timeout.collectAsState()
+
+    var rootFlow by rememberSaveable {
+        mutableStateOf(
+            if (vaultService.hasVault()) RootFlow.LOCKED else RootFlow.MAIN,
+        )
+    }
     var currentTab by rememberSaveable { mutableStateOf(MainTab.HOME) }
     var devPreviewMode by rememberSaveable { mutableStateOf(DevPreviewMode.NONE) }
-    var backupPendingWarning by rememberSaveable { mutableStateOf(false) }
+    var backupPendingWarning by rememberSaveable {
+        mutableStateOf(metadataStore.load()?.backupPendingWarning ?: false)
+    }
+
+    val effectiveFlow = if (controllerLocked && vaultService.hasVault()) RootFlow.LOCKED else rootFlow
 
     var homeStack by rememberSaveable(stateSaver = routeListSaver(MainTab.HOME)) {
         mutableStateOf(listOf(WalletRoute.MainTabRoot(MainTab.HOME)))
@@ -138,7 +174,7 @@ private fun WalletAppShell(
         modifier = Modifier.fillMaxSize(),
         containerColor = colors.bgCanvas,
         bottomBar = {
-            if (rootFlow == RootFlow.MAIN) {
+            if (effectiveFlow == RootFlow.MAIN) {
                 Column {
                     HorizontalDivider(thickness = 1.dp, color = colors.borderHairline)
                     NavigationBar(
@@ -207,7 +243,7 @@ private fun WalletAppShell(
                 )
             }
 
-            when (rootFlow) {
+            when (effectiveFlow) {
                 RootFlow.SPLASH -> PlaceholderGateScreen(
                     title = "Splash",
                     description = "System splash entry. Routes to Onboarding, Lock, or Main.",
@@ -218,33 +254,33 @@ private fun WalletAppShell(
                 )
 
                 RootFlow.ONBOARDING -> {
-                    val onboardingMachine = remember { OnboardingEnvironment.createStateMachine() }
+                    val onboardingMachine = remember(vaultService, metadataStore) {
+                        OnboardingEnvironment.createStateMachine(vaultService, metadataStore)
+                    }
                     OnboardingFlowHost(
                         stateMachine = onboardingMachine,
                         isOnboardingAvailable = OnboardingEnvironment.isAvailable,
                         isDevFlavor = OnboardingEnvironment.isDevFlavor,
                         onCompleted = { pendingWarning ->
                             backupPendingWarning = pendingWarning
+                            lockController.unlock()
                             rootFlow = RootFlow.MAIN
                         },
                         onExitToShell = { rootFlow = RootFlow.MAIN },
                     )
                 }
 
-                RootFlow.LOCKED -> {
-                    SecureScreen(enabled = true)
-                    PlaceholderGateScreen(
-                        title = "App Locked (Phase 5)",
-                        description = "Passcode and biometric unlock arrive in Phase 5. Unlocking restores non-secret tabs only.",
-                        primaryLabel = "Unlock to Main",
-                        onPrimary = {
-                            MainTab.entries.forEach { tab ->
-                                setStackFor(tab, NavigationSanitizer.sanitizeRestoredBackStack(stackFor(tab), tab))
-                            }
-                            rootFlow = RootFlow.MAIN
-                        },
-                    )
-                }
+                RootFlow.LOCKED -> LockGateScreen(
+                    hasVault = vaultService.hasVault(),
+                    vaultService = vaultService,
+                    onUnlocked = {
+                        MainTab.entries.forEach { tab ->
+                            setStackFor(tab, NavigationSanitizer.sanitizeRestoredBackStack(stackFor(tab), tab))
+                        }
+                        lockController.unlock()
+                        rootFlow = RootFlow.MAIN
+                    },
+                )
 
                 RootFlow.MAIN -> {
                     val activeStack = stackFor(currentTab)
@@ -256,10 +292,29 @@ private fun WalletAppShell(
                                 when (route) {
                                     is WalletRoute.MainTabRoot -> MainTabScreen(
                                         tab = route.tab,
+                                        hasVault = vaultService.hasVault(),
+                                        lockTimeout = lockTimeout,
+                                        onLockTimeoutChange = { lockController.setTimeout(it) },
                                         onOpenDetail = { title, phase ->
                                             pushOnCurrentTab(WalletRoute.DetailPlaceholder(route.tab, title, phase))
                                         },
-                                        onLockApp = { rootFlow = RootFlow.LOCKED },
+                                        onOpenReceive = { pushOnCurrentTab(WalletRoute.ReceivePlaceholder) },
+                                        onOpenViewPhrase = { pushOnCurrentTab(WalletRoute.ViewPhrase) },
+                                        onOpenChangePasscode = { pushOnCurrentTab(WalletRoute.ChangePasscode) },
+                                        onRemoveWallet = {
+                                            vaultService.removePrimaryWallet()
+                                            metadataStore.clearAll()
+                                            backupPendingWarning = false
+                                            lockController.unlock()
+                                            MainTab.entries.forEach { tab ->
+                                                setStackFor(tab, listOf(WalletRoute.MainTabRoot(tab)))
+                                            }
+                                            rootFlow = RootFlow.ONBOARDING
+                                        },
+                                        onLockApp = {
+                                            lockController.lockNow()
+                                            rootFlow = RootFlow.LOCKED
+                                        },
                                         onOpenOnboarding = { rootFlow = RootFlow.ONBOARDING },
                                         onOpenDevPanel = {
                                             if (DevPanelProvider.isAvailable) {
@@ -271,6 +326,23 @@ private fun WalletAppShell(
                                     is WalletRoute.DetailPlaceholder -> DetailPlaceholderScreen(
                                         title = route.title,
                                         targetPhase = route.targetPhase,
+                                        onBack = { popCurrentTab() },
+                                    )
+
+                                    WalletRoute.ReceivePlaceholder -> DetailPlaceholderScreen(
+                                        title = "Receive (Testnet Only)",
+                                        targetPhase = "Phase 9 (TESTNET BUILD - do not send real funds, MAINNET_SIGNING=false)",
+                                        onBack = { popCurrentTab() },
+                                    )
+
+                                    WalletRoute.ViewPhrase -> ViewPhraseScreen(
+                                        vaultService = vaultService,
+                                        onBack = { popCurrentTab() },
+                                    )
+
+                                    WalletRoute.ChangePasscode -> ChangePasscodeScreen(
+                                        vaultService = vaultService,
+                                        onSuccess = { popCurrentTab() },
                                         onBack = { popCurrentTab() },
                                     )
 
@@ -318,13 +390,21 @@ private fun WalletAppShell(
 @Composable
 private fun MainTabScreen(
     tab: MainTab,
+    hasVault: Boolean,
+    lockTimeout: AutoLockTimeout,
+    onLockTimeoutChange: (AutoLockTimeout) -> Unit,
     onOpenDetail: (title: String, targetPhase: String) -> Unit,
+    onOpenReceive: () -> Unit,
+    onOpenViewPhrase: () -> Unit,
+    onOpenChangePasscode: () -> Unit,
+    onRemoveWallet: () -> Unit,
     onLockApp: () -> Unit,
     onOpenOnboarding: () -> Unit,
     onOpenDevPanel: () -> Unit,
 ) {
     val colors = WalletTheme.colors
     val spacing = WalletTheme.spacing
+    var confirmRemove by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -344,14 +424,27 @@ private fun MainTabScreen(
             MainTab.HOME -> {
                 StateContainer(
                     state = UiContentState.Empty(
-                        title = "Portfolio arrives in Phase 8",
-                        description = "No wallet is configured in this Phase 2 navigation shell. Balances are never faked as zero.",
+                        title = if (hasVault) "Testnet vault active" else "No wallet configured",
+                        description = if (hasVault) {
+                            "Portfolio balances arrive in Phase 8. Signing is restricted to testnets (MAINNET_SIGNING=false)."
+                        } else {
+                            "Create or import a testnet wallet in Onboarding."
+                        },
                     ),
                 ) {}
                 PrimaryButton(
-                    text = "Preview Send Flow (Phase 9)",
-                    onClick = { onOpenDetail("Send", "Phase 9") },
+                    text = "Receive (Testnet Placeholder)",
+                    onClick = onOpenReceive,
                 )
+                OutlinedButton(
+                    onClick = { onOpenDetail("Send", "Phase 9") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .defaultMinSize(minHeight = spacing.minTouchTarget),
+                    shape = WalletTheme.shapes.medium,
+                ) {
+                    Text("Preview Send Flow (Phase 9)", color = colors.textPrimary)
+                }
                 OutlinedButton(
                     onClick = onOpenOnboarding,
                     modifier = Modifier
@@ -359,7 +452,7 @@ private fun MainTabScreen(
                         .defaultMinSize(minHeight = spacing.minTouchTarget),
                     shape = WalletTheme.shapes.medium,
                 ) {
-                    Text("Preview Onboarding (Phase 3)", color = colors.textPrimary)
+                    Text("Open Onboarding", color = colors.textPrimary)
                 }
             }
 
@@ -397,14 +490,88 @@ private fun MainTabScreen(
                         verticalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
                         Text(
-                            text = "Settings & Security",
+                            text = "Security",
                             style = WalletTheme.typography.titleMedium,
                             color = colors.textPrimary,
                         )
-                        PrimaryButton(
-                            text = "Lock App (Preview Lock Gate)",
-                            onClick = onLockApp,
+                        Text(
+                            text = "Auto-lock timeout",
+                            style = WalletTheme.typography.caption,
+                            color = colors.textSecondary,
                         )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                        ) {
+                            AutoLockTimeout.entries.forEach { option ->
+                                val selected = option == lockTimeout
+                                OutlinedButton(
+                                    onClick = { onLockTimeoutChange(option) },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .defaultMinSize(minHeight = spacing.minTouchTarget),
+                                    shape = WalletTheme.shapes.small,
+                                    border = BorderStroke(
+                                        1.dp,
+                                        if (selected) colors.accent else colors.borderHairline,
+                                    ),
+                                ) {
+                                    Text(
+                                        text = option.label.take(4),
+                                        style = WalletTheme.typography.caption,
+                                        color = if (selected) colors.accent else colors.textSecondary,
+                                    )
+                                }
+                            }
+                        }
+
+                        if (hasVault) {
+                            PrimaryButton(text = "Lock App", onClick = onLockApp)
+                            OutlinedButton(
+                                onClick = onOpenViewPhrase,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = spacing.minTouchTarget),
+                                shape = WalletTheme.shapes.medium,
+                            ) {
+                                Text("View Recovery Phrase", color = colors.textPrimary)
+                            }
+                            OutlinedButton(
+                                onClick = onOpenChangePasscode,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .defaultMinSize(minHeight = spacing.minTouchTarget),
+                                shape = WalletTheme.shapes.medium,
+                            ) {
+                                Text("Change Passcode", color = colors.textPrimary)
+                            }
+                            if (!confirmRemove) {
+                                OutlinedButton(
+                                    onClick = { confirmRemove = true },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .defaultMinSize(minHeight = spacing.minTouchTarget),
+                                    shape = WalletTheme.shapes.medium,
+                                    border = BorderStroke(1.dp, colors.danger),
+                                ) {
+                                    Text("Remove Wallet", color = colors.danger)
+                                }
+                            } else {
+                                WarningBanner(
+                                    severity = BannerSeverity.DANGER,
+                                    title = "Confirm wallet removal",
+                                    message = "This deletes the encrypted vault and Keystore keys from this device.",
+                                )
+                                PrimaryButton(
+                                    text = "Confirm Delete Vault",
+                                    onClick = {
+                                        confirmRemove = false
+                                        onRemoveWallet()
+                                    },
+                                )
+                            }
+                        }
+
                         if (DevPanelProvider.isAvailable) {
                             OutlinedButton(
                                 onClick = onOpenDevPanel,
@@ -439,13 +606,13 @@ private fun DetailPlaceholderScreen(
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         Text(
-            text = "$title ($targetPhase)",
+            text = title,
             style = WalletTheme.typography.titleLarge,
             color = colors.textPrimary,
             modifier = Modifier.semantics { heading() },
         )
         Text(
-            text = "Per-tab Navigation 3 back stack placeholder. Implementation arrives in $targetPhase.",
+            text = "Implementation arrives in $targetPhase.",
             style = WalletTheme.typography.body,
             color = colors.textSecondary,
         )

@@ -45,10 +45,3 @@ data class DerivedAccount(
 fun interface AccountBalanceChecker {
     fun hasActivity(evmAddress: String, solanaAddress: String): AppResult<Boolean>
 }
-
-/**
- * Port for transaction signing (implemented in Phase 5/6/7; no signing in Phase 4).
- */
-interface SigningEngine {
-    fun engineName(): String
-}

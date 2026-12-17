@@ -27,6 +27,13 @@ sealed interface WalletRoute {
         val targetPhase: String,
     ) : WalletRoute
     data object DevPanel : WalletRoute
+    data object ReceivePlaceholder : WalletRoute
+    data object ViewPhrase : WalletRoute {
+        override val isSecretOrConfirmation: Boolean = true
+    }
+    data object ChangePasscode : WalletRoute {
+        override val isSecretOrConfirmation: Boolean = true
+    }
     data object SecretPlaceholder : WalletRoute {
         override val isSecretOrConfirmation: Boolean = true
     }
@@ -38,6 +45,9 @@ sealed interface WalletRoute {
         is MainTabRoot -> "tab:${tab.name}"
         is DetailPlaceholder -> "detail:${tab.name}|$title|$targetPhase"
         DevPanel -> "dev_panel"
+        ReceivePlaceholder -> "receive_placeholder"
+        ViewPhrase -> "view_phrase"
+        ChangePasscode -> "change_passcode"
         SecretPlaceholder -> "secret_placeholder"
     }
 
@@ -47,6 +57,9 @@ sealed interface WalletRoute {
             raw == "onboarding" -> OnboardingWelcome
             raw == "lock" -> LockGate
             raw == "dev_panel" -> DevPanel
+            raw == "receive_placeholder" -> ReceivePlaceholder
+            raw == "view_phrase" -> ViewPhrase
+            raw == "change_passcode" -> ChangePasscode
             raw == "secret_placeholder" -> SecretPlaceholder
             raw.startsWith("tab:") -> {
                 val tab = MainTab.entries.firstOrNull { it.name == raw.removePrefix("tab:") } ?: MainTab.HOME

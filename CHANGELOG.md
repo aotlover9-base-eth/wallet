@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **P5-T1–P5-T9 (Secure Key Management):**
+  - `:core:security`: Versioned encrypted vault (`VaultFormat`, `AtomicFileStore`, `noBackupFilesDir`), AES-256-GCM with 256-bit DEK + 96-bit nonce + AAD, Argon2id (`64 MiB`, `3` iter, `4` lanes prod default), `PasscodeBackoff` (monotonic + wall clock), `AndroidKeystoreWrapper` (StrongBox/TEE fallback, biometric `CryptoObject`, invalidation fallback), `AppLockController`, and unit tests.
+  - `:blockchain:signing`: `SigningPolicy` (`TestnetAllowlist`, pre-EIP-155 refusal, EIP-712 `domain.chainId` check, Solana genesis & `SolanaMessageSniffer` off-chain check, user-added chain block) inside `BouncyCastleSigningEngine.sign()`, with negative unit tests (`SigningPolicyTest`).
+  - `:data` & `:app`: `LocalWalletMetadataStore` (public-only, interim before Room 3), `RealVaultService`, `LockGateScreen`, `ViewPhraseScreen` (re-auth + 60s auto-hide + `SecureScreen`), `ChangePasscodeScreen`, `Remove Wallet`, and unified `OnboardingEnvironment` for `dev` and `user` testnet builds.
 - **P4-T1–P4-T6 (Wallet Generation):**
   - `docs/adr/0004-signing-engine-bouncycastle-fallback.md`: Approved Bouncy Castle `1.87` (`org.bouncycastle:bcprov-jdk18on`) fallback in `:blockchain:signing` while Wallet Core is blocked on token/device checks.
   - `:blockchain:core`: `ChainFamily`, `DerivationProfile` (all §10.4 EVM & Solana paths), `DerivedAccount`, `AccountBalanceChecker`, `SigningEngine`.

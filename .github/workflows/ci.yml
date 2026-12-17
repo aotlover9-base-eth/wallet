@@ -69,6 +69,7 @@ jobs:
             :core:ui:testDebugUnitTest \
             :core:security:testDebugUnitTest \
             :domain:test \
+            :data:testDebugUnitTest \
             :blockchain:core:test \
             :blockchain:signing:testDebugUnitTest \
             :feature:onboarding:testDebugUnitTest \
@@ -99,6 +100,7 @@ jobs:
             core/ui/build/test-results/
             core/security/build/test-results/
             domain/build/test-results/
+            data/build/test-results/
             blockchain/core/build/test-results/
             blockchain/signing/build/test-results/
             feature/onboarding/build/test-results/

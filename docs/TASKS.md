@@ -62,3 +62,17 @@ Status values: **Pending** · **In progress** · **Blocked** · **Done**
 | P4-T5 | Wire `RealMnemonicService` in `dev` flavor | Done | `user` flavor remains honest Phase 5 notice; zero secret persistence |
 | P4-T6 | Import discovery (`discoverAccounts`, gap limit 5, offline index 0) | Done | `WalletAccountDeriverTest` with fake `AccountBalanceChecker` |
 | P4-T7 | Private-key / watch-only import parsers | Pending | Deferred to keep Phase 4 focused on HD generation & vectors |
+
+## Phase 5 — Secure Key Management
+
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| P5-T1 | Versioned vault format & atomic storage (`:core:security`) | Done | `VaultFormat`, `AtomicFileStore` in `noBackupFilesDir`, `VaultManagerTest` |
+| P5-T2 | AES-256-GCM DEK encryption & AAD (`:core:security`) | Done | Random 256-bit DEK, 96-bit nonce, tamper rejection tested |
+| P5-T3 | Passcode slot (Argon2id 64 MiB/3/4) & exponential backoff | Done | `VaultCrypto`, `PasscodeBackoff` (monotonic + wall clock) |
+| P5-T4 | Android Keystore & biometric `CryptoObject` wrapper | Done | `AndroidKeystoreWrapper` (StrongBox/TEE fallback, enrollment invalidation); tested via `FakeKeystoreWrapper` |
+| P5-T5 | `AppLockController` (Immediate/1m/5m/15m) | Done | `AppLockControllerTest` + `MainActivity` lifecycle wiring |
+| P5-T6 | `SigningPolicy` & `BouncyCastleSigningEngine` (`:blockchain:signing`) | Done | Compiled testnet allowlist, pre-EIP-155/offchain/user-chain refusals (`SigningPolicyTest`) |
+| P5-T7 | Wallet removal (`removeWallet`) | Done | Deletes vault file, Keystore aliases, and public metadata |
+| P5-T8 | View phrase (re-auth + 60s auto-hide) & Change passcode (re-wrap DEK) | Done | `ViewPhraseScreen`, `ChangePasscodeScreen` with `SecureScreen` |
+| P5-T9 | Public wallet/account metadata store & flavor wiring | Done | `LocalWalletMetadataStore` in `:data` (Room 3 deferred to Phase 6/8); wired to `dev` and `user` flavors |

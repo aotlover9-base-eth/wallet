@@ -16,4 +16,6 @@ dependencies {
     implementation(project(":blockchain:registry"))
     implementation(project(":blockchain:evm"))
     implementation(project(":blockchain:solana"))
+
+    testImplementation(libs.kotlinx.coroutines.core)
 }
