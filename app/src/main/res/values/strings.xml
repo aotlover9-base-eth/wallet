@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wallet</string>
+    <string name="title_wallet">WALLET</string>
+    <string name="banner_testnet">TESTNET BUILD - do not send real funds</string>
+    <string name="status_mainnet_signing">MAINNET_SIGNING=%1$s</string>
+    <string name="status_build_variant">Variant: %1$s</string>
+    <string name="description_ci_skeleton">Minimal build skeleton. No wallet, key, or signing functionality is active in this build.</string>
+</resources>
