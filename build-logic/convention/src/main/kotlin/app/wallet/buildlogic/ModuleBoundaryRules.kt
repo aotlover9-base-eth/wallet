@@ -37,6 +37,7 @@ object ModuleBoundaryRules {
 
         for ((module, deps) in projectDeps) {
             for (dep in deps) {
+                if (dep == module) continue
                 if (module.startsWith(":feature:")) {
                     if (dep.startsWith(":feature:")) {
                         violations += "$module must not depend on another feature ($dep)"

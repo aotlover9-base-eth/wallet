@@ -24,7 +24,9 @@ class ModuleBoundaryPlugin : Plugin<Project> {
                     sub.configurations.forEach { cfg ->
                         cfg.dependencies.forEach { dep ->
                             if (dep is ProjectDependency) {
-                                projSet += dep.path
+                                if (dep.path != path) {
+                                    projSet += dep.path
+                                }
                             } else if (dep.group != null) {
                                 extSet += "${dep.group}:${dep.name}"
                             }
