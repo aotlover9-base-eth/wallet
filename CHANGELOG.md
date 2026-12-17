@@ -7,6 +7,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **P4-T1–P4-T6 (Wallet Generation):**
+  - `docs/adr/0004-signing-engine-bouncycastle-fallback.md`: Approved Bouncy Castle `1.87` (`org.bouncycastle:bcprov-jdk18on`) fallback in `:blockchain:signing` while Wallet Core is blocked on token/device checks.
+  - `:blockchain:core`: `ChainFamily`, `DerivationProfile` (all §10.4 EVM & Solana paths), `DerivedAccount`, `AccountBalanceChecker`, `SigningEngine`.
+  - `:blockchain:signing`: `Bip39Codec` (`SecureRandom` 128/256-bit, SHA-256 checksum, NFKD, PBKDF2-HMAC-SHA512 2048 rounds, `withSeed` wiping), `HdKeyDerivation` (BIP-32 secp256k1 + SLIP-0010 Ed25519), `AddressEncoder` (EIP-55 + Base58), `WalletAccountDeriver` (gap-limit 5 discovery), `RealMnemonicService`, and vector/discovery tests (`docs/test-vectors.md`).
+  - `:app` (`dev` flavor): Wired `RealMnemonicService` into `OnboardingEnvironment` with no secret persistence (`user` flavor remains honest Phase 5 notice).
 - **P3-T1–P3-T6 (Onboarding):**
   - `:domain`: `MnemonicService`, `VaultService`, `WalletRepository` ports, `SecretPhrase` (`CharArray` with `wipe()`), official 2048-word BIP-39 English wordlist (`/bip39/english.txt`), and `Bip39WordlistTest`.
   - `:feature:onboarding`: `OnboardingStateMachine` (`OnboardingStateMachineTest`), `OnboardingFlowHost` (screens 2–6 with `SecureScreen`, tap-to-reveal, no copy button), and in-app `SeedWordKeyboard` with paste-and-clear-clipboard.

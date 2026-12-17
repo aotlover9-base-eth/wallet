@@ -9,7 +9,7 @@ Status values: **Pending** · **In progress** · **Blocked** · **Done**
 | ID | Task | Status | Notes |
 |---|---|---|---|
 | P0-T1 | Wallet Core integration spike | Blocked | Needs GitHub Packages `read:packages` token + arm64/x86_64 16 KB emulator/device |
-| P0-T2 | Derivation vectors (`docs/test-vectors.md`) | Pending | Needs Foundry `cast` / `solana-keygen` or spike verification |
+| P0-T2 | Derivation vectors (`docs/test-vectors.md`) | In progress | Index 0 EVM (`0x9858...da94`) and Solana (`HAgk...pqk`) verified in CI; indexes 1–4 CLI cross-check (`cast`/`solana-keygen`) pending |
 | P0-T3 | EVM signing spike (Sepolia, EIP-191/712) | Blocked | Needs Sepolia faucet/RPC + signing library from P0-T1 |
 | P0-T4 | Solana spike (devnet, v1 transaction parse) | Blocked | `docs/adr/0003-solana-v1-protocol-baseline.md` approved 2026-12-17; needs devnet + library spike |
 | P0-T5 | L2 fee prediction vs actual spike | Blocked | Needs testnet faucets/RPCs |
@@ -50,3 +50,15 @@ Status values: **Pending** · **In progress** · **Blocked** · **Done**
 | P3-T4 | Onboarding screens & `SeedWordKeyboard` | Done | Welcome, Create, Import, Passcode, Biometric, Backup (tap-to-reveal, no copy), Verify, `SecureScreen` |
 | P3-T5 | `dev` fakes & `user` honest notice | Done | `FakeMnemonicService`/`FakeVaultService`/`FakeWalletRepository` in `app/src/dev/`; `user` flavor blocks fake seeds |
 | P3-T6 | Navigation 3 integration | Done | Wired into `RootFlow.ONBOARDING` with backup-pending warning banner |
+
+## Phase 4 — Wallet Generation
+
+| ID | Task | Status | Notes |
+|---|---|---|---|
+| P4-T1 | BIP-39 entropy, encode/decode, NFKD, PBKDF2-HMAC-SHA512 (`:blockchain:signing`) | Done | `Bip39Codec` + `RealMnemonicService` backed by Bouncy Castle `1.87` (ADR-0004); `withSeed` wipes in `finally` |
+| P4-T2 | `DerivationProfile` (`:blockchain:core`) & BIP-32/SLIP-0010 (`:blockchain:signing`) | Done | Explicit paths only for EVM & Solana (`HdKeyDerivation`) |
+| P4-T3 | Address encoding (`AddressEncoder`) & `DerivedAccount` | Done | EIP-55 checksum + Solana Base58; duplicate detection & index allocation |
+| P4-T4 | Test vectors & `docs/test-vectors.md` | Done | `Bip39AndDerivationVectorTest` (BIP-39 zero vectors, EVM index 0, Solana index 0, determinism, passphrases) |
+| P4-T5 | Wire `RealMnemonicService` in `dev` flavor | Done | `user` flavor remains honest Phase 5 notice; zero secret persistence |
+| P4-T6 | Import discovery (`discoverAccounts`, gap limit 5, offline index 0) | Done | `WalletAccountDeriverTest` with fake `AccountBalanceChecker` |
+| P4-T7 | Private-key / watch-only import parsers | Pending | Deferred to keep Phase 4 focused on HD generation & vectors |

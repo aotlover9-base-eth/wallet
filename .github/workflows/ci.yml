@@ -68,6 +68,8 @@ jobs:
             :core:common:test \
             :core:ui:testDebugUnitTest \
             :domain:test \
+            :blockchain:core:test \
+            :blockchain:signing:testDebugUnitTest \
             :feature:onboarding:testDebugUnitTest \
             :app:testDevDebugUnitTest \
             :app:testUserDebugUnitTest \
@@ -95,6 +97,8 @@ jobs:
             core/common/build/test-results/
             core/ui/build/test-results/
             domain/build/test-results/
+            blockchain/core/build/test-results/
+            blockchain/signing/build/test-results/
             feature/onboarding/build/test-results/
             build-logic/convention/build/test-results/
           if-no-files-found: warn

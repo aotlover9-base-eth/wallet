@@ -17,11 +17,13 @@ All 27 modules from ROADMAP.md §8 are created with convention plugins in `build
   - `:core:designsystem` — `WalletColors` (dark/light), `WalletTypography` (with `tnum`), `WalletSpacing`, `WalletShapes`, `WalletMotion`, `WalletTheme` with `CompositionLocal` tokens
   - `:core:ui` — `AmountText`, `AddressText`, `ChainBadge`, `AssetRow`, `TxRow`, `WarningBanner`, `PrimaryButton`, `StateContainer`, `SkeletonList`, `SecureScreen`, `AppErrorMessageMapper`, `WalletFormatters`, and JVM unit tests
   - `:domain` — `MnemonicService`, `VaultService`, `WalletRepository` ports, `SecretPhrase`, and official BIP-39 English wordlist (`2048` words, `Bip39WordlistTest`)
+  - `:blockchain:core` — `ChainFamily`, `DerivationProfile` (all §10.4 EVM & Solana paths), `DerivedAccount`, `AccountBalanceChecker`, `SigningEngine`
+  - `:blockchain:signing` — `Bip39Codec`, `HdKeyDerivation` (BIP-32 secp256k1 + SLIP-0010 Ed25519), `AddressEncoder` (EIP-55 + Base58), `WalletAccountDeriver` (gap-limit 5 discovery), `RealMnemonicService`, backed by Bouncy Castle `1.87`
   - `:feature:onboarding` — `OnboardingStateMachine`, `OnboardingFlowHost`, `SeedWordKeyboard`, screens 2–6, and `OnboardingStateMachineTest`
 - **Phase 1 skeleton markers (compile-only, no feature logic yet):**
   - `:core:database`, `:core:datastore`, `:core:network`, `:core:security`, `:core:testing`
   - `:data`
-  - `:blockchain:core`, `:blockchain:registry`, `:blockchain:evm`, `:blockchain:solana`, `:blockchain:signing`
+  - `:blockchain:registry`, `:blockchain:evm`, `:blockchain:solana`
   - `:feature:wallet`, `:feature:portfolio`, `:feature:assets`, `:feature:send`, `:feature:receive`, `:feature:scanner`, `:feature:transactions`, `:feature:nft`, `:feature:settings`, `:feature:dapp`
 
 ## Toolchain & Version Deviations from ROADMAP §5
@@ -47,6 +49,7 @@ All 27 modules from ROADMAP.md §8 are created with convention plugins in `build
 | `androidx.compose.ui:*` / `material3` | BOM | Apache-2.0 | Active (Google/Jetpack) | Compose UI primitives and Material 3 components |
 | `androidx.navigation3:navigation3-runtime` / `navigation3-ui` | `1.2.2` | Apache-2.0 | Active (Google/Jetpack) | Developer-owned back stack Navigation 3 shell in `:app` |
 | `com.google.dagger:hilt-android` / `hilt-compiler` (KSP `2.2.10-2.0.2`) | `2.57.1` | Apache-2.0 | Active (Google) | Dependency injection wiring in `:app` (`P1-T5`) |
+| `org.bouncycastle:bcprov-jdk18on` | `1.87` | MIT-style (Bouncy Castle) | Active | BIP-39 PBKDF2/SHA-256, BIP-32 secp256k1, SLIP-0010 Ed25519, Keccak-256 in `:blockchain:signing` (ADR-0004) |
 | `org.jetbrains.kotlinx:kotlinx-coroutines-core` | `1.10.2` | Apache-2.0 | Active (JetBrains) | `CoroutineDispatcher` abstraction in `:core:common` (`DispatcherProvider`) |
 | `junit:junit` | `4.13.2` | EPL-1.0 | Stable | JVM unit testing across `:app`, `:core:common`, and `build-logic` |
 
@@ -55,3 +58,4 @@ All 27 modules from ROADMAP.md §8 are created with convention plugins in `build
 - [ADR-0001: Toolchain and Target SDK Baseline](docs/adr/0001-toolchain-and-target-sdk.md) (`P0-T9`, developer-approved 2026-12-17)
 - [ADR-0002: Google Play Organization Account & Distribution Requirements](docs/adr/0002-play-organization-and-distribution.md) (`P0-T8` research, developer-approved 2026-12-17)
 - [ADR-0003: Solana Transaction v1 Protocol Baseline](docs/adr/0003-solana-v1-protocol-baseline.md) (`P0-T4` pre-spike record, developer-approved 2026-12-17)
+- [ADR-0004: Signing Engine Fallback — Bouncy Castle on Maven Central](docs/adr/0004-signing-engine-bouncycastle-fallback.md) (Lead-approved 2026-12-17)
