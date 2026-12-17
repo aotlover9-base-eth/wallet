@@ -67,6 +67,7 @@ jobs:
             checkModuleBoundaries \
             :core:common:test \
             :core:ui:testDebugUnitTest \
+            :core:security:testDebugUnitTest \
             :domain:test \
             :blockchain:core:test \
             :blockchain:signing:testDebugUnitTest \
@@ -96,6 +97,7 @@ jobs:
             app/build/test-results/
             core/common/build/test-results/
             core/ui/build/test-results/
+            core/security/build/test-results/
             domain/build/test-results/
             blockchain/core/build/test-results/
             blockchain/signing/build/test-results/
