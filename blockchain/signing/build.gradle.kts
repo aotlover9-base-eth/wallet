@@ -13,4 +13,5 @@ dependencies {
     implementation(project(":blockchain:core"))
     implementation(project(":blockchain:registry"))
     implementation(libs.bouncycastle)
+    testImplementation(libs.kotlinx.coroutines.core)
 }
